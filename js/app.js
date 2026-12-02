@@ -76,15 +76,43 @@
   // ------------------------------------------------------------------
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function isObj(o) { return o && typeof o === 'object' && !Array.isArray(o); }
+  /**
+   * Merge saved / imported state onto the defaults, keeping only values of the
+   * expected type (a project file is untrusted input that ends up in the report HTML).
+   */
   function merge(base, over) {
     var out = clone(base);
     if (!isObj(over)) return out;
     Object.keys(over).forEach(function (k) {
-      // an empty default object is a free-form map (e.g. ui.collapsed): keep saved keys as they are
-      if (isObj(out[k]) && isObj(over[k])) out[k] = Object.keys(out[k]).length ? merge(out[k], over[k]) : clone(over[k]);
-      else if (k in out) out[k] = over[k];
+      if (!(k in out)) return;
+      var d = out[k], v = over[k];
+      if (isObj(d)) {
+        if (!isObj(v)) return;
+        // an empty default object is a free-form map of booleans (ui.collapsed)
+        out[k] = Object.keys(d).length ? merge(d, v) : boolMap(v);
+      } else if (Array.isArray(d)) {
+        if (k === 'rows' && Array.isArray(v)) out[k] = cleanRows(v);
+      } else if (d === null || typeof d === 'number') {
+        // numeric fields (null = empty)
+        if (v === null || isNum(v)) out[k] = v;
+      } else if (typeof v === typeof d) {
+        out[k] = v;
+      }
     });
     return out;
+  }
+  function boolMap(v) {
+    var o = {};
+    Object.keys(v).forEach(function (k) { if (typeof v[k] === 'boolean') o[k] = v[k]; });
+    return o;
+  }
+  /** Storey rows: numbers or null only. */
+  function cleanRows(rows) {
+    return rows.filter(isObj).slice(0, 200).map(function (r) {
+      var o = {};
+      ST_COLS.forEach(function (c) { o[c] = isNum(r[c]) ? r[c] : null; });
+      return o;
+    });
   }
   function getPath(obj, path) {
     return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, obj);

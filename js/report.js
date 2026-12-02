@@ -102,7 +102,7 @@
     html.push('<p class="rformula">T = C<sub>T</sub> · h<sub>N</sub><sup>3/4</sup> ; pour les cas 3 et 4 : T = min(C<sub>T</sub> · h<sub>N</sub><sup>3/4</sup> ; 0,09 h<sub>N</sub> / √D)</p>');
     var per = function (lbl, e, rt, ct, Dd, Tana) {
       return '<tr><th>' + lbl + '</th>' +
-        '<td class="c">' + (ct + 1) + '</td><td class="n">' + (e ? f(e.CT, 3) : '—') + '</td>' +
+        '<td class="c">' + (isNum(ct) ? ct + 1 : '—') + '</td><td class="n">' + (e ? f(e.CT, 3) : '—') + '</td>' +
         '<td class="n">' + f(Dd, 2) + '</td>' +
         '<td class="n">' + (e ? f(e.Tct, 3) : '—') + '</td>' +
         '<td class="n">' + (e && e.minWithD ? f(e.TD, 3) : '—') + '</td>' +
@@ -231,7 +231,7 @@
     html.push('<h2>4. Période fondamentale T<sub>0</sub></h2><p class="art">RPA 2024 — § 4.2.4, Eqn. 4.4, Tableaux 4.3 et 4.4</p>');
     html.push('<p class="rformula">T<sub>emp</sub> = C<sub>T</sub> · h<sub>N</sub><sup>3/4</sup> ; T<sub>calcul</sub> &lt; 1,3 T<sub>emp</sub> ⇒ T<sub>0</sub> = T<sub>calcul</sub> ; sinon T<sub>0</sub> = 1,3 T<sub>emp</sub></p>');
     var per = function (lbl, e, rt, ct, Tc) {
-      return '<tr><th>' + lbl + '</th><td class="c">' + (ct + 1) + '</td><td class="n">' + (e ? f(e.CT, 3) : '—') + '</td><td class="n">' + (e ? f(e.Temp, 3) : '—') +
+      return '<tr><th>' + lbl + '</th><td class="c">' + (isNum(ct) ? ct + 1 : '—') + '</td><td class="n">' + (e ? f(e.CT, 3) : '—') + '</td><td class="n">' + (e ? f(e.Temp, 3) : '—') +
         '</td><td class="n">' + (rt ? f(rt.Tmax, 3) : '—') + '</td><td class="n">' + (Tc > 0 ? f(Tc, 3) : '—') + '</td><td class="n"><b>' + (rt ? f(rt.T, 3) : '—') + '</b></td></tr>';
     };
     html.push('<table><tr><th></th><th class="c">Cas</th><th class="c">C<sub>T</sub></th><th class="c">T<sub>emp</sub> (s)</th><th class="c">1,3 T<sub>emp</sub></th><th class="c">T<sub>calcul</sub></th><th class="c">T<sub>0</sub> (s)</th></tr>' +
