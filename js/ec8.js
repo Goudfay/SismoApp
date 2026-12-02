@@ -146,6 +146,7 @@
       dispFormula: 'ds = q · de',
       driftLimit: function (he) { return d.ratio * he * 1000; },
       driftCheck: function (dr, lim) { return nu * dr <= lim; },
+      driftUse: function (dr, lim) { return isNum(dr) && isNum(lim) && lim > 0 ? nu * dr / lim : null; },
       driftRule: 'ν · dr ≤ ' + pct + ' % h (ν = ' + nuTxt + ' ; ' + d.label + ')',
       joint: function (d1, d2) {
         if (![d1, d2].every(isNum)) return null;

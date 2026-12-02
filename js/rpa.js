@@ -274,6 +274,8 @@
     /** Δk ≤ 1 % he (Art. 5.10) — returns mm for he in m */
     driftLimit: function (he) { return 0.01 * he * 1000; },
     driftCheck: function (Dk, lim) { return Dk <= lim; },
+    /** utilisation of the drift limit (1 = at the limit) */
+    driftUse: function (Dk, lim) { return isNum(Dk) && isNum(lim) && lim > 0 ? Dk / lim : null; },
     driftRule: 'Δk ≤ 1 % he',
     /** dmin = 15 mm + δ1 + δ2 ≥ 40 mm (Art. 5.8) */
     joint: function (d1, d2) {

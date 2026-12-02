@@ -61,7 +61,7 @@
       tors: { ethX: null, ethY: null, xX: null, LeX: null, xY: null, LeY: null, planar: true },
       j1x: null, j1y: null, j2x: 25.28, j2y: 30
     },
-    ui: { page: 'home', navCollapsed: false, summaryHidden: false, compare: false, projectDefaults: 1, collapsed: {}, lang: 'fr' }
+    ui: { page: 'home', navCollapsed: false, summaryHidden: false, compare: false, projectDefaults: 1, collapsed: {}, lang: 'fr', cmpAlign: true, cmpDir: 'x', cmpInReport: false }
   };
   // Which state sections the Reset button restores, per page.
   var RESET_SCOPE = { home: ['project'], raw: ['raw', 'ec8'], q: ['q', 'q24'], d: ['d'], spec: ['nu'], st: ['st'] };
@@ -732,6 +732,7 @@
     out('specHint', sh);
     renderChart(r);
     renderStoreys(r);
+    renderComparison();
   }
 
   // ------------------------------------------------------------------
@@ -1185,6 +1186,7 @@
     if (location.hash !== '#' + p) history.replaceState(null, '', '#' + p);
     if (p === 'spec' && lastResult) renderChart(lastResult);
     if (p === 'st' && lastResult) renderStChart(lastResult);
+    if (p === 'cmp') renderComparison();
     save();
   }
 
@@ -1194,6 +1196,7 @@
     $all('[name="lang"]').forEach(function (r) { r.checked = r.value === state.ui.lang; });
     if (chart) { chart.destroy(); chart = null; }
     if (stChart) { stChart.destroy(); stChart = null; }
+    Object.keys(cmpCharts).forEach(function (k) { cmpCharts[k].destroy(); delete cmpCharts[k]; });
     populateCode();          // option texts carry numbers formatted for the language
     syncInputs();
     applyUi();
@@ -1276,6 +1279,285 @@
   }
 
   // ------------------------------------------------------------------
+  // Comparaison des trois codes (même projet)
+  // ------------------------------------------------------------------
+  var CMP_CODES = [
+    { id: 'rpa2003', label: 'RPA 99/2003', color: '#002060' },
+    { id: 'rpa2024', label: 'RPA 2024', color: '#e46c0a' },
+    { id: 'ec8', label: 'EC8', color: '#2e7d32' }
+  ];
+  var CMP_SITE_TO_GROUND = { S1: 'A', S2: 'B', S3: 'C', S4: 'D' };
+  var CMP_GROUP_TO_CLASS = { '1A': 'IV', '1B': 'III', '2': 'II', '3': 'I' };
+  var CMP_CT_TO_EC8 = [1, 0, 2, 2]; // RPA CT case → EC8 Ct row (0,075 / 0,085 / 0,050)
+
+  /** Project state used for the comparison (EC8 inputs optionally aligned on the RPA project). */
+  function cmpState(s) {
+    var c = clone(s);
+    c.ui.compare = false;
+    c.cmpInfo = { agFrom: 'saisi' };
+    if (s.ui.cmpAlign) {
+      if (CMP_SITE_TO_GROUND[s.d.site]) c.ec8.ground = CMP_SITE_TO_GROUND[s.d.site];
+      if (CMP_GROUP_TO_CLASS[s.raw.group]) c.ec8.importance = CMP_GROUP_TO_CLASS[s.raw.group];
+      if (isNum(CMP_CT_TO_EC8[s.d.ctX])) c.ec8.ctX = CMP_CT_TO_EC8[s.d.ctX];
+      if (isNum(CMP_CT_TO_EC8[s.d.ctY])) c.ec8.ctY = CMP_CT_TO_EC8[s.d.ctY];
+      var z = R24.seismicZone(s.raw.wilaya, s.raw.commune24);
+      var A = z == null ? null : R24.coeffA(z);
+      if (isNum(A) && A > 0) { c.ec8.agR = A * DEC8.G; c.cmpInfo.agFrom = 'rpa2024'; }
+      var t = R24.spectrumType(z);
+      if (t) c.ec8.spType = t;
+    }
+    return c;
+  }
+
+  function computeComparison(s) {
+    var c = cmpState(s);
+    var out = { info: c.cmpInfo, state: c };
+    CMP_CODES.forEach(function (k) {
+      var sc = Object.assign({}, c, { code: k.id });
+      var r = k.id === 'ec8' ? compute8(sc) : k.id === 'rpa2024' ? compute24(sc) : compute03(sc);
+      r.st = computeStoreys(sc, r);
+      out[k.id] = r;
+    });
+    return out;
+  }
+
+  function maxOf(arr) { var m = null; (arr || []).forEach(function (v) { if (isNum(v) && (m === null || v > m)) m = v; }); return m; }
+  function driftUseMax(a, rules) {
+    if (!a || !rules.driftUse) return null;
+    return maxOf(a.disp.map(function (d) { return rules.driftUse(d.Dk, d.lim); }));
+  }
+
+  /** Rows of the comparison table: { label, v: [2003, 2024, EC8], d: digits, ratio, unit, group, check } */
+  function cmpRows(cc) {
+    var R = [cc.rpa2003, cc.rpa2024, cc.ec8];
+    var rows = [];
+    var g = function (t) { rows.push({ group: t }); };
+    var row = function (label, f, d, opt) {
+      opt = opt || {};
+      rows.push({ label: label, v: R.map(function (r, i) { try { return f(r, i); } catch (e) { return null; } }), d: d, ratio: !!opt.ratio, unit: opt.unit || '', pct: !!opt.pct, check: opt.check });
+    };
+    var ax = ['x', 'y'];
+    var W = function (r) { return r.W; };
+
+    g('Action sismique');
+    row('Zone / accélération', function (r, i) {
+      if (i === 2) return isNum(r.ag) ? 'ag = ' + fmt(r.ag, 2) + ' m/s²' : null;
+      return r.zone != null ? 'Zone ' + r.zone : null;
+    });
+    row('Accélération de calcul au rocher (g)', function (r, i) { return i === 0 ? r.A : i === 1 ? (isNum(r.A) ? r.A * r.I : null) : (isNum(r.ag) ? r.ag / DEC8.G : null); }, 3, { ratio: true });
+    row('… avec l\'effet du site (g)', function (r, i) {
+      if (i === 0) return r.A;
+      if (i === 1) return r.siteP && isNum(r.A) ? r.A * r.I * r.siteP.S : null;
+      return r.gp && isNum(r.ag) ? r.ag * r.gp.S / DEC8.G : null;
+    }, 3, { ratio: true });
+    // plateau ordinate, read in the middle of the constant branch (T1–T2 / TB–TC)
+    row('Plateau du spectre de calcul Sa/g — X', function (r, i) {
+      var a = i === 0 ? r.site : i === 1 ? r.siteP : r.gp;
+      if (!a) return null;
+      var t1 = i === 2 ? a.TB : a.T1, t2 = i === 2 ? a.TC : a.T2;
+      return r.specAt('x', (t1 + t2) / 2);
+    }, 4, { ratio: true });
+
+    g('Comportement et période');
+    row('Réduction effective (R/Q, R/QF, q) — X', function (r, i) { return i === 2 ? r.q : (isNum(r.R) && isNum(r.Qx) ? r.R / r.Qx : null); }, 2, { ratio: true });
+    row('Réduction effective (R/Q, R/QF, q) — Y', function (r, i) { return i === 2 ? r.q : (isNum(r.R) && isNum(r.Qy) ? r.R / r.Qy : null); }, 2, { ratio: true });
+    ax.forEach(function (a) {
+      row('Période retenue T — ' + a.toUpperCase(), function (r) { return r['T' + a]; }, 3, { ratio: true, unit: 's' });
+    });
+    ax.forEach(function (a) {
+      var U = a.toUpperCase();
+      row('Ordonnée spectrale (D ; Sad/g ; Sd/g) — ' + U, function (r, i) {
+        if (i === 0) return r['D' + a];
+        return i === 1 ? r['Sad' + U] : r['Sd' + U];
+      }, 4);
+    });
+    row('Coefficient λ — X', function (r, i) { return i === 0 ? null : r.lamX; }, 2);
+
+    g('Effort tranchant à la base');
+    ax.forEach(function (a) {
+      row('V/W — ' + a.toUpperCase(), function (r) { return isNum(r['V' + a]) && isNum(r.W) && r.W > 0 ? r['V' + a] / r.W : null; }, 4, { ratio: true });
+    });
+    ax.forEach(function (a) {
+      row('V — ' + a.toUpperCase(), function (r) { return r['V' + a]; }, 1, { ratio: true, unit: 'kN' });
+    });
+    row('Poids W', W, 1, { unit: 'kN' });
+    row('Méthode statique applicable', function (r, i) {
+      var o = i === 1 ? r.static : i === 2 ? r.lfm : null;
+      return o && o.ok !== null ? (o.ok ? 'Oui' : 'Non') : '—';
+    });
+
+    g('Étages');
+    row('Force en tête Ft — X', function (r) { return r.st.x.dist ? r.st.x.dist.Ft : null; }, 1, { unit: 'kN' });
+    row('Part du dernier niveau (F + Ft) / V — X', function (r) {
+      var d = r.st.x.dist; if (!d || !isNum(r.Vx) || !r.Vx) return null;
+      return (d.F[d.F.length - 1] + d.Ft) / r.Vx;
+    }, 1, { pct: true });
+    ax.forEach(function (a) {
+      row('Facteur des déplacements (R, R/QF, q) — ' + a.toUpperCase(), function (r) { return r.st[a].factor; }, 2, { ratio: true });
+    });
+    ax.forEach(function (a) {
+      row('Déplacement au sommet δ — ' + a.toUpperCase(), function (r) { return r.st[a].top; }, 2, { ratio: true, unit: 'mm' });
+    });
+    ax.forEach(function (a) {
+      row('Utilisation inter-étages max — ' + a.toUpperCase(), function (r) { return driftUseMax(r.st[a], r.st.rules); }, 0, { pct: true, check: 1 });
+    });
+    ax.forEach(function (a) {
+      row('θ max (P-Δ) — ' + a.toUpperCase(), function (r) { return r.st[a].pd.thetaMax; }, 4, { check: 0.10 });
+    });
+    ax.forEach(function (a) {
+      row('Joint sismique d min — ' + a.toUpperCase(), function (r) { return r.st[a].joint; }, 1, { ratio: true, unit: 'mm' });
+    });
+    row('Excentricité accidentelle e — X', function (r) { return r.st.x.tors.e; }, 3, { unit: 'm' });
+    row('Moment de torsion à la base — X', function (r) { return r.st.x.tors.res ? r.st.x.tors.res.Mk[0] : null; }, 1, { ratio: true, unit: 'kN·m' });
+
+    g('Poteau');
+    row('Effort normal réduit ν', function (r) { return r.nu ? r.nu.nu : null; }, 3);
+    row('Limite de ν', function (r) { return r.nu && isNum(r.nu.limit) ? r.nu.limit : '—'; }, 2);
+    return rows;
+  }
+
+  function cmpCell(v, d, pct) {
+    if (v === null || v === undefined) return '—';
+    if (typeof v === 'string') return v;
+    return pct ? fmt(v * 100, d) + ' %' : fmt(v, d);
+  }
+
+  function renderComparison() {
+    if (state.ui.page !== 'cmp') return;
+    var cc = computeComparison(state);
+    var c = cc.state;
+    lastCmp = cc;
+    // hypotheses
+    var r3 = cc.rpa2003, r4 = cc.rpa2024, r8 = cc.ec8;
+    var sys3 = r3.rSys ? r3.rSys.cat + ' — R = ' + fmt(r3.R, 1) : '—';
+    var sys4 = r4.rSys ? r4.rSys.cat + ' — R = ' + fmt(r4.R, 1) + ' (' + r4.rSys.w + ')' : '—';
+    var sys8 = r8.bf ? (c.ec8.material === 'steel' ? 'Acier' : 'Béton armé') + ', ' + c.ec8.ductility + ' — q = ' + fmt(r8.q, 2) : '—';
+    var ground = DEC8.GROUND.filter(function (g) { return g.id === c.ec8.ground; })[0];
+    var hyp = [
+      ['Localisation', esc(c.raw.wilaya) + (c.raw.commune ? ' / ' + esc(c.raw.commune) : ''), esc(c.raw.wilaya) + (c.raw.commune24 ? ' / ' + esc(c.raw.commune24) : ''),
+        'a<sub>gR</sub> = ' + fmt(c.ec8.agR, 2) + ' m/s²' + (cc.info.agFrom === 'rpa2024' ? ' (A·g RPA 2024)' : ' (saisi)')],
+      ['Zone', r3.zone != null ? 'Zone ' + esc(r3.zone) : '—', r4.zone != null ? 'Zone ' + esc(r4.zone) : '—', 'Type ' + esc(String(c.ec8.spType))],
+      ['Site / sol', esc(c.d.site), esc(c.d.site), ground ? esc(ground.id) : '—'],
+      ['Groupe / classe', esc(c.raw.group), esc(c.raw.group) + ' (I = ' + fmt(r4.I, 2) + ')', 'Classe ' + esc(c.ec8.importance) + ' (γI = ' + fmt(r8.gammaI, 1) + ')'],
+      ['Système', esc(sys3), esc(sys4), esc(sys8)],
+      ['Qualité', 'Qx = ' + fmt(r3.Qx, 2) + ' · Qy = ' + fmt(r3.Qy, 2), 'QFx = ' + fmt(r4.Qx, 2) + ' · QFy = ' + fmt(r4.Qy, 2), c.ec8.regularPlan && c.ec8.regularElev ? 'Régulier' : 'Non régulier']
+    ];
+    $('#cmpHypTable').innerHTML = '<thead><tr><th class="lbl"></th>' + CMP_CODES.map(function (k) { return '<th style="color:' + k.color + '">' + k.label + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      hyp.map(function (h) { return '<tr><td class="lbl">' + h[0] + '</td><td>' + h[1] + '</td><td>' + h[2] + '</td><td>' + h[3] + '</td></tr>'; }).join('') + '</tbody>';
+    var warn = [];
+    if (r3.zone == null) warn.push('RPA 99/2003 : choisir la commune (page R-A-W, code RPA 99/2003).');
+    if (r4.zone == null) warn.push('RPA 2024 : choisir la commune (page R-A-W, code RPA 2024).');
+    if (state.ui.cmpAlign && state.d.site === 'SS') warn.push('Site SS : pas d\'équivalent EC8 ni de spectre RPA 2024.');
+    outHtml('cmpWarn', warn.map(esc).join('<br>'));
+
+    // results table
+    var rows = cmpRows(cc);
+    var h = '<thead><tr><th class="lbl">Paramètre</th>' + CMP_CODES.map(function (k) { return '<th style="color:' + k.color + '">' + k.label + '</th>'; }).join('') +
+      '<th>2024 / 2003</th><th>EC8 / 2003</th></tr></thead><tbody>';
+    rows.forEach(function (rw) {
+      if (rw.group) { h += '<tr class="grp"><td colspan="6">' + esc(rw.group) + '</td></tr>'; return; }
+      h += '<tr><td class="lbl">' + esc(rw.label) + (rw.unit ? ' (' + rw.unit + ')' : '') + '</td>';
+      rw.v.forEach(function (v) {
+        var cls = '';
+        if (isNum(rw.check) && isNum(v)) cls = v <= rw.check ? 'ok' : 'bad';
+        h += '<td class="' + cls + '">' + cmpCell(v, rw.d, rw.pct) + '</td>';
+      });
+      [1, 2].forEach(function (i) {
+        var b = rw.v[0], v = rw.v[i];
+        if (rw.ratio && isNum(b) && isNum(v) && b !== 0) {
+          var q = v / b;
+          h += '<td class="' + (q > 1.005 ? 'up' : q < 0.995 ? 'down' : '') + '">× ' + fmt(q, 2) + '</td>';
+        } else h += '<td></td>';
+      });
+      h += '</tr>';
+    });
+    $('#cmpTable').innerHTML = h + '</tbody>';
+    renderCmpCharts(cc);
+  }
+
+  var cmpCharts = {}, lastCmp = null;
+  function cmpChart(id, cfg) {
+    if (typeof Chart === 'undefined') return;
+    if (cmpCharts[id]) cmpCharts[id].destroy();
+    cmpCharts[id] = new Chart($('#' + id), cfg);
+  }
+  function renderCmpCharts(cc) {
+    var ax = state.ui.cmpDir === 'y' ? 'y' : 'x', U = ax.toUpperCase();
+    var base = { responsive: true, maintainAspectRatio: false, animation: false };
+    // 1. design spectra
+    var ds = [];
+    CMP_CODES.forEach(function (k) {
+      var r = cc[k.id], curve = ax === 'x' ? r.specX : r.specY;
+      if (!curve.length) return;
+      ds.push({ label: k.label, data: curve.map(function (p) { return { x: p.T, y: p.Sa }; }), borderColor: k.color, borderWidth: 2, pointRadius: 0, fill: false, tension: 0 });
+      var T = r['T' + ax];
+      if (isNum(T)) ds.push({ type: 'scatter', label: k.label + ' — T', data: [{ x: T, y: r.specAt(ax, T) }], pointRadius: 6, pointBackgroundColor: k.color, pointBorderColor: '#fff', pointBorderWidth: 2, showLine: false });
+    });
+    cmpChart('cmpSpec', { type: 'line', data: { datasets: ds }, options: Object.assign({}, base, { parsing: false,
+      plugins: { title: { display: true, text: T('Spectres de calcul — sens ' + U) }, legend: { labels: { boxWidth: 14, filter: function (it) { return it.text.indexOf(' — T') < 0; } } } },
+      scales: { x: { type: 'linear', min: 0, max: 4, title: { display: true, text: T('Période T (s)') } }, y: { min: 0, title: { display: true, text: 'Sa / g' }, ticks: { callback: function (v) { return fmt(v, 2); } } } } }) });
+    // 2. V/W bars
+    cmpChart('cmpVW', { type: 'bar', data: {
+      labels: [T('Sens X'), T('Sens Y')],
+      datasets: CMP_CODES.map(function (k) {
+        var r = cc[k.id];
+        return { label: k.label, backgroundColor: k.color, data: ['x', 'y'].map(function (a) { return isNum(r['V' + a]) && r.W ? r['V' + a] / r.W : null; }) };
+      }) }, options: Object.assign({}, base, {
+      plugins: { title: { display: true, text: T('Coefficient sismique V/W') }, tooltip: { callbacks: { label: function (it) { return it.dataset.label + ' : ' + fmt(it.parsed.y, 4); } } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return fmt(v, 2); } } } } }) });
+    // 3. storey shear profiles
+    var n = cc.rpa2003.st.n, labels = [];
+    for (var i = n - 1; i >= 0; i--) labels.push(T('Niv.') + ' ' + (i + 1));
+    cmpChart('cmpVk', { type: 'line', data: { labels: labels,
+      datasets: CMP_CODES.map(function (k) {
+        var d = cc[k.id].st[ax].dist;
+        return { label: k.label, data: d ? d.Vk.slice().reverse() : [], borderColor: k.color, backgroundColor: k.color, borderWidth: 2, pointRadius: 3 };
+      }) }, options: Object.assign({}, base, { indexAxis: 'y',
+      plugins: { title: { display: true, text: T('Effort tranchant d\'étage V') + 'k (kN) — ' + T('sens ' + U) } },
+      scales: { x: { beginAtZero: true } } }) });
+    // 4. drift utilisation
+    cmpChart('cmpDrift', { type: 'bar', data: { labels: labels,
+      datasets: CMP_CODES.map(function (k) {
+        var r = cc[k.id], a = r.st[ax], rules = r.st.rules;
+        return { label: k.label, backgroundColor: k.color, data: a.disp.map(function (d) { var u = rules.driftUse ? rules.driftUse(d.Dk, d.lim) : null; return isNum(u) ? u * 100 : null; }).reverse() };
+      }) }, options: Object.assign({}, base, { indexAxis: 'y',
+      plugins: { title: { display: true, text: T('Utilisation de la limite inter-étages (%) — sens ' + U) } },
+      scales: { x: { beginAtZero: true, suggestedMax: 100, ticks: { callback: function (v) { return fmt(v, 0) + ' %'; } } } } }) });
+  }
+
+  function exportCmpCsv() {
+    var cc = computeComparison(state);
+    var en = window.I18N && I18N.lang === 'en';
+    var sep = en ? ',' : ';';
+    var num = function (v, d, pct) {
+      if (v === null || v === undefined) return '';
+      if (typeof v === 'string') return '"' + T(v).replace(/"/g, '""') + '"';
+      var x = pct ? v * 100 : v;
+      return en ? x.toFixed(d + (pct ? 0 : 2)) : x.toFixed(d + (pct ? 0 : 2)).replace('.', ',');
+    };
+    var lines = [[T('Paramètre'), 'RPA 99/2003', 'RPA 2024', 'EC8'].join(sep)];
+    cmpRows(cc).forEach(function (rw) {
+      if (rw.group) { lines.push('"' + T(rw.group) + '"'); return; }
+      lines.push(['"' + T(rw.label) + (rw.unit ? ' (' + rw.unit + ')' : '') + (rw.pct ? ' (%)' : '') + '"'].concat(rw.v.map(function (v) { return num(v, rw.d, rw.pct); })).join(sep));
+    });
+    download('Comparaison_codes_' + safeName(state.project.name) + '.csv', '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  }
+
+  /** Comparison section for the calculation report (HTML string, French — translated with the note). */
+  function cmpReportHtml() {
+    var cc = computeComparison(state);
+    var rows = cmpRows(cc);
+    var h = '<h2>Comparaison des codes RPA 99/2003, RPA 2024 et EN 1998-1</h2><p class="art">Même projet calculé selon les trois codes' +
+      (state.ui.cmpAlign ? ' — données EC8 alignées sur le projet RPA' : '') + '</p>';
+    h += '<table><tr><th>Paramètre</th><th class="c">RPA 99/2003</th><th class="c">RPA 2024</th><th class="c">EC8</th></tr>';
+    rows.forEach(function (rw) {
+      if (rw.group) { h += '<tr><th colspan="4">' + esc(rw.group) + '</th></tr>'; return; }
+      h += '<tr><td>' + esc(rw.label) + (rw.unit ? ' (' + rw.unit + ')' : '') + '</td>' + rw.v.map(function (v) { return '<td class="n">' + esc(cmpCell(v, rw.d, rw.pct)) + '</td>'; }).join('') + '</tr>';
+    });
+    return h + '</table>';
+  }
+
+  // ------------------------------------------------------------------
   // Note de calcul — right sliding pane (the note lives in an iframe so it
   // keeps its own print styles and prints alone)
   // ------------------------------------------------------------------
@@ -1285,6 +1567,7 @@
   function noticeDoc() {
     var html = window.SismoReport.build(state, lastResult, chartImage(lastResult), { fmt: fmt, stChart: stChartImage(lastResult) });
     var title = 'Note de calcul' + (state.project.name ? ' — ' + state.project.name : '');
+    if (state.ui.cmpInReport) html = html.replace('<p class="foot">', cmpReportHtml() + '<p class="foot">');
     html = window.I18N ? I18N.html(html) : html;
     title = T(title);
     return '<!doctype html><html lang="' + (window.I18N ? I18N.lang : 'fr') + '"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
@@ -1388,6 +1671,7 @@
     $('#stClear').addEventListener('click', stClear);
     $('#navPrint').addEventListener('click', openNotice);
     window.makeZoomable($('#mapZoom24'));
+    $('#cmpCsv').addEventListener('click', exportCmpCsv);
     $('#npClose').addEventListener('click', closeNotice);
     $all('.collapsible .bar-toggle').forEach(function (b) {
       b.addEventListener('click', function () {

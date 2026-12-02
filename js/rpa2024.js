@@ -176,6 +176,7 @@
       dispFormula: 'δk = (R / QF) · δek',
       driftLimit: function (he) { return d.ratio * he * 1000; },
       driftCheck: function (Dk, lim) { return D.NU_A * Dk <= lim; },
+      driftUse: function (Dk, lim) { return isNum(Dk) && isNum(lim) && lim > 0 ? D.NU_A * Dk / lim : null; },
       driftRule: 'νA · Δk ≤ ' + pct + ' % hk (νA = 0,5 ; ' + d.label.toLowerCase() + ')',
       joint: function (d1, d2) {
         if (![d1, d2].every(isNum)) return null;

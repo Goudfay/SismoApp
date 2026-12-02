@@ -40,6 +40,10 @@
       <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M5 21V3h14v18M5 8h14M5 13h14M5 18h14M9 21v-3h6v3"/></svg></span>
       <span class="nav-label">Étages</span>
     </button>
+    <button class="nav-item" data-page="cmp" type="button">
+      <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+      <span class="nav-label">Comparaison</span>
+    </button>
     <div class="nav-spacer"></div>
     <button class="nav-item" id="navPrint" type="button">
       <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></span>
@@ -772,6 +776,40 @@
           <div class="ref" data-out="stRefDisp">RPA 99 Version 2003<br>Art. 4.4.3, 5.9, 5.10<br>Déplacements, effet P-Δ</div>
           <div class="ref" data-out="stRefTors"></div>
           <div class="ref" data-out="stRefJoint">RPA 99 Version 2003<br>Art. 5.8<br>Joints sismiques</div>
+        </div>
+      </div>
+    </section>
+    <!-- ========== COMPARAISON DES CODES ========== -->
+    <section class="page" data-page="cmp">
+      <div class="cmp-grid">
+        <div class="panel cmp-hyp">
+          <div class="bar">Hypothèses de la comparaison</div>
+          <label class="cmp-align"><input type="checkbox" data-bind="ui.cmpAlign" data-type="bool"> Aligner les données EC8 sur le projet RPA : sol ← site, classe d'importance ← groupe, a<sub>gR</sub> ← A·g (RPA 2024), C<sub>t</sub> et type de spectre</label>
+          <div class="table-scroll"><table class="st-res cmp-table" id="cmpHypTable"></table></div>
+          <p class="hint warn" data-out="cmpWarn"></p>
+          <p class="hint">Les autres données (W, h<sub>N</sub>, T analytique, étages, V<sub>t</sub>, poteau) sont communes aux trois codes. Le système de contreventement et le facteur de qualité de chaque code se règlent sur les pages R-A-W et Q avec ce code sélectionné.</p>
+        </div>
+        <div class="panel cmp-res">
+          <div class="bar">Comparaison des résultats</div>
+          <div class="table-scroll"><table class="st-res cmp-table" id="cmpTable"></table></div>
+          <div class="st-tools">
+            <button class="btn btn-dark" type="button" id="cmpCsv">Exporter la comparaison (CSV)</button>
+            <label class="cmp"><input type="checkbox" data-bind="ui.cmpInReport" data-type="bool"> Ajouter la comparaison à la note de calcul</label>
+          </div>
+          <p class="hint">Rapports : valeur du code / valeur RPA 99/2003. Utilisation inter-étages : valeur vérifiée / limite (≤ 100 % : vérifié).</p>
+        </div>
+        <div class="panel cmp-charts">
+          <div class="bar">Graphiques</div>
+          <div class="st-dir seg" role="radiogroup" aria-label="Sens">
+            <label><input type="radio" name="cmpDir" value="x" data-bind="ui.cmpDir" data-type="text"> Sens X</label>
+            <label><input type="radio" name="cmpDir" value="y" data-bind="ui.cmpDir" data-type="text"> Sens Y</label>
+          </div>
+          <div class="cmp-chart-grid">
+            <div class="chart-wrap"><canvas id="cmpSpec" role="img" aria-label="Spectres de calcul des trois codes"></canvas></div>
+            <div class="chart-wrap"><canvas id="cmpVW" role="img" aria-label="Coefficient sismique V/W des trois codes"></canvas></div>
+            <div class="chart-wrap"><canvas id="cmpVk" role="img" aria-label="Efforts tranchants d'étage des trois codes"></canvas></div>
+            <div class="chart-wrap"><canvas id="cmpDrift" role="img" aria-label="Utilisation de la limite inter-étages des trois codes"></canvas></div>
+          </div>
         </div>
       </div>
     </section>

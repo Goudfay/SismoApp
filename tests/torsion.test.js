@@ -34,3 +34,10 @@ test('EC8: eai = 0,05 L, δ = 1 + 0,6 x/Le (1,2 with two planar models)', () => 
   near(r.torsionDelta(7.5, 15, true), 1.6);
   assert.equal(r.torsionDelta(7.5, 0, true), null);
 });
+
+test('drift utilisation: 2003 Δ/lim, 2024 0,5Δ/lim, EC8 ν·dr/lim', () => {
+  near(RPA.storeyRules.driftUse(15, 30), 0.5);
+  near(R24.storeyRules('ba').driftUse(30, 22.5), 30 * 0.5 / 22.5);
+  near(EC8.storeyRules('ductile', 0.4, false).driftUse(20, 22.5), 0.4 * 20 / 22.5);
+  assert.equal(RPA.storeyRules.driftUse(null, 30), null);
+});

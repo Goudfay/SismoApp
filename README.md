@@ -56,6 +56,15 @@ le facteur δ = 1 + 0,6·x/L<sub>e</sub> (1,2 avec deux modèles plans) d'un él
 graphiques et la note de calcul passent en anglais (dictionnaire `js/i18n-en.js`, moteur `js/i18n.js`) ;
 les nombres suivent la langue (0,30 / 0.30). Les données saisies (nom du projet, lieu) ne sont pas traduites.
 
+**Comparaison des codes** (menu « Comparaison ») : le même projet calculé selon RPA 99/2003, RPA 2024 et
+EC8, avec rapports au RPA 99/2003. Lignes : action sismique (au rocher, avec effet de site, plateau du
+spectre), réduction effective (R/Q, R/QF, q), période, ordonnée spectrale, λ, V/W et V par direction,
+méthode statique applicable, F<sub>t</sub>, part du dernier niveau, facteur et déplacement au sommet,
+utilisation inter-étages, θ max, joint, torsion accidentelle, ν et sa limite. Graphiques : spectres
+superposés, V/W, profils V<sub>k</sub>, utilisation inter-étages par niveau. Option « Aligner les données
+EC8 » : sol ← site (S1–S4 → A–D), classe ← groupe (1A–3 → IV–I), a<sub>gR</sub> ← A·g RPA 2024, C<sub>t</sub> et
+type de spectre. Export CSV et section facultative dans la note de calcul.
+
 ## Corrections par rapport à V2.0 (conformité RPA 99/2003)
 
 1. **Période empirique** : V2.0 prenait min(C<sub>T</sub>h<sub>N</sub><sup>3/4</sup>, 0,09h<sub>N</sub>/√D) pour

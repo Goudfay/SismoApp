@@ -387,6 +387,22 @@ html[lang="en"] .obs-toggle.reg8 input:not(:checked) + span::after { content: "N
 .st-dir { margin-bottom: 8px; align-items: center; }
 .st-dir .rule { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; white-space: normal; }
 
+/* Comparaison */
+.cmp-grid { display: grid; gap: 12px; grid-template-columns: minmax(360px, 1fr) minmax(460px, 1.4fr); align-items: start; }
+.cmp-charts { grid-column: 1 / -1; }
+.cmp-align { display: block; font-weight: 600; font-size: 13px; margin: 0 0 8px; }
+.cmp-table td, .cmp-table th { text-align: center; white-space: normal; }
+#cmpHypTable { font-size: 12px; }
+.cmp-table td.lbl, .cmp-table th.lbl { text-align: left; white-space: normal; font-weight: 600; background: #f6f8fb; }
+.cmp-table tr.grp td { background: #dbe5f1; font-weight: 700; text-align: left; }
+.cmp-table td.up { color: #b3261e; font-weight: 700; }
+.cmp-table td.down { color: #1b6e2a; font-weight: 700; }
+.cmp-table td.ok { color: var(--ok-fg); font-weight: 700; }
+.cmp-table td.bad { color: var(--bad-fg); font-weight: 700; }
+.cmp-chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cmp-chart-grid .chart-wrap { height: 300px; margin-top: 0; }
+@media (max-width: 1100px) { .cmp-grid, .cmp-chart-grid { grid-template-columns: 1fr; } }
+
 /* Home */
 .home { display: grid; grid-template-columns: 360px 1fr; gap: 12px; align-items: start; }
 .home-card { background: var(--panel); border: 1px solid var(--panel-border); padding: 4px 12px 14px; }
