@@ -32,7 +32,9 @@
     '#report img.chart{break-inside:avoid;width:100%;max-height:105mm;object-fit:contain;border:1px solid #bfbfbf}',
     '#report .foot{margin-top:6mm;font-size:9pt;color:#555;text-align:center;border-top:1px solid #999;padding-top:2mm}',
     '#report .page-break{break-before:page}',
-    '#report .note{font-size:9.5pt;color:#333;margin:1mm 0 2mm 2mm}'
+    '#report .note{font-size:9.5pt;color:#333;margin:1mm 0 2mm 2mm}',
+    '#report table.cmp-imgs td{border:none;padding:1mm;width:50%;vertical-align:top}',
+    '#report table.cmp-imgs img.chart{max-height:70mm}'
   ].join('\n');
 
   function build(s, r, chartUrl, h) {

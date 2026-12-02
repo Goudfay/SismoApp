@@ -1481,48 +1481,82 @@
     if (cmpCharts[id]) cmpCharts[id].destroy();
     cmpCharts[id] = new Chart($('#' + id), cfg);
   }
-  function renderCmpCharts(cc) {
-    var ax = state.ui.cmpDir === 'y' ? 'y' : 'x', U = ax.toUpperCase();
-    var base = { responsive: true, maintainAspectRatio: false, animation: false };
-    // 1. design spectra
-    var ds = [];
-    CMP_CODES.forEach(function (k) {
-      var r = cc[k.id], curve = ax === 'x' ? r.specX : r.specY;
-      if (!curve.length) return;
-      ds.push({ label: k.label, data: curve.map(function (p) { return { x: p.T, y: p.Sa }; }), borderColor: k.color, borderWidth: 2, pointRadius: 0, fill: false, tension: 0 });
-      var T = r['T' + ax];
-      if (isNum(T)) ds.push({ type: 'scatter', label: k.label + ' — T', data: [{ x: T, y: r.specAt(ax, T) }], pointRadius: 6, pointBackgroundColor: k.color, pointBorderColor: '#fff', pointBorderWidth: 2, showLine: false });
-    });
-    cmpChart('cmpSpec', { type: 'line', data: { datasets: ds }, options: Object.assign({}, base, { parsing: false,
-      plugins: { title: { display: true, text: T('Spectres de calcul — sens ' + U) }, legend: { labels: { boxWidth: 14, filter: function (it) { return it.text.indexOf(' — T') < 0; } } } },
-      scales: { x: { type: 'linear', min: 0, max: 4, title: { display: true, text: T('Période T (s)') } }, y: { min: 0, title: { display: true, text: 'Sa / g' }, ticks: { callback: function (v) { return fmt(v, 2); } } } } }) });
-    // 2. V/W bars
-    cmpChart('cmpVW', { type: 'bar', data: {
-      labels: [T('Sens X'), T('Sens Y')],
-      datasets: CMP_CODES.map(function (k) {
-        var r = cc[k.id];
-        return { label: k.label, backgroundColor: k.color, data: ['x', 'y'].map(function (a) { return isNum(r['V' + a]) && r.W ? r['V' + a] / r.W : null; }) };
-      }) }, options: Object.assign({}, base, {
-      plugins: { title: { display: true, text: T('Coefficient sismique V/W') }, tooltip: { callbacks: { label: function (it) { return it.dataset.label + ' : ' + fmt(it.parsed.y, 4); } } } },
-      scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return fmt(v, 2); } } } } }) });
-    // 3. storey shear profiles
+  /**
+   * Chart.js configurations of the comparison, shared by the page and the report.
+   * kind: 'spec' | 'vw' | 'vk' | 'drift' ; ax: 'x' | 'y' ; forPrint: fixed size, no animation.
+   */
+  function cmpChartConfig(cc, kind, ax, forPrint) {
+    var U = ax.toUpperCase();
+    var base = { responsive: !forPrint, maintainAspectRatio: false, animation: false, devicePixelRatio: forPrint ? 2 : undefined };
     var n = cc.rpa2003.st.n, labels = [];
     for (var i = n - 1; i >= 0; i--) labels.push(T('Niv.') + ' ' + (i + 1));
-    cmpChart('cmpVk', { type: 'line', data: { labels: labels,
-      datasets: CMP_CODES.map(function (k) {
-        var d = cc[k.id].st[ax].dist;
-        return { label: k.label, data: d ? d.Vk.slice().reverse() : [], borderColor: k.color, backgroundColor: k.color, borderWidth: 2, pointRadius: 3 };
-      }) }, options: Object.assign({}, base, { indexAxis: 'y',
-      plugins: { title: { display: true, text: T('Effort tranchant d\'étage V') + 'k (kN) — ' + T('sens ' + U) } },
-      scales: { x: { beginAtZero: true } } }) });
-    // 4. drift utilisation
-    cmpChart('cmpDrift', { type: 'bar', data: { labels: labels,
+    if (kind === 'spec') {
+      var ds = [];
+      CMP_CODES.forEach(function (k) {
+        var r = cc[k.id], curve = ax === 'x' ? r.specX : r.specY;
+        if (!curve.length) return;
+        ds.push({ label: k.label, data: curve.map(function (p) { return { x: p.T, y: p.Sa }; }), borderColor: k.color, borderWidth: 2, pointRadius: 0, fill: false, tension: 0 });
+        var Tv = r['T' + ax];
+        if (isNum(Tv)) ds.push({ type: 'scatter', label: k.label + ' — T', data: [{ x: Tv, y: r.specAt(ax, Tv) }], pointRadius: 6, pointBackgroundColor: k.color, pointBorderColor: '#fff', pointBorderWidth: 2, showLine: false });
+      });
+      return { type: 'line', data: { datasets: ds }, options: Object.assign({}, base, { parsing: false,
+        plugins: { title: { display: true, text: T('Spectres de calcul — sens ' + U) }, legend: { labels: { boxWidth: 14, filter: function (it) { return it.text.indexOf(' — T') < 0; } } } },
+        scales: { x: { type: 'linear', min: 0, max: 4, title: { display: true, text: T('Période T (s)') } }, y: { min: 0, title: { display: true, text: 'Sa / g' }, ticks: { callback: function (v) { return fmt(v, 2); } } } } }) };
+    }
+    if (kind === 'vw') {
+      return { type: 'bar', data: {
+        labels: [T('Sens X'), T('Sens Y')],
+        datasets: CMP_CODES.map(function (k) {
+          var r = cc[k.id];
+          return { label: k.label, backgroundColor: k.color, data: ['x', 'y'].map(function (a) { return isNum(r['V' + a]) && r.W ? r['V' + a] / r.W : null; }) };
+        }) }, options: Object.assign({}, base, {
+        plugins: { title: { display: true, text: T('Coefficient sismique V/W') }, tooltip: { callbacks: { label: function (it) { return it.dataset.label + ' : ' + fmt(it.parsed.y, 4); } } } },
+        scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return fmt(v, 2); } } } } }) };
+    }
+    if (kind === 'vk') {
+      return { type: 'line', data: { labels: labels,
+        datasets: CMP_CODES.map(function (k) {
+          var d = cc[k.id].st[ax].dist;
+          return { label: k.label, data: d ? d.Vk.slice().reverse() : [], borderColor: k.color, backgroundColor: k.color, borderWidth: 2, pointRadius: 3 };
+        }) }, options: Object.assign({}, base, { indexAxis: 'y',
+        plugins: { title: { display: true, text: T('Effort tranchant d\'étage V') + 'k (kN) — ' + T('sens ' + U) } },
+        scales: { x: { beginAtZero: true } } }) };
+    }
+    // drift utilisation
+    return { type: 'bar', data: { labels: labels,
       datasets: CMP_CODES.map(function (k) {
         var r = cc[k.id], a = r.st[ax], rules = r.st.rules;
         return { label: k.label, backgroundColor: k.color, data: a.disp.map(function (d) { var u = rules.driftUse ? rules.driftUse(d.Dk, d.lim) : null; return isNum(u) ? u * 100 : null; }).reverse() };
       }) }, options: Object.assign({}, base, { indexAxis: 'y',
       plugins: { title: { display: true, text: T('Utilisation de la limite inter-étages (%) — sens ' + U) } },
-      scales: { x: { beginAtZero: true, suggestedMax: 100, ticks: { callback: function (v) { return fmt(v, 0) + ' %'; } } } } }) });
+      scales: { x: { beginAtZero: true, suggestedMax: 100, ticks: { callback: function (v) { return fmt(v, 0) + ' %'; } } } } }) };
+  }
+
+  function renderCmpCharts(cc) {
+    var ax = state.ui.cmpDir === 'y' ? 'y' : 'x';
+    cmpChart('cmpSpec', cmpChartConfig(cc, 'spec', ax, false));
+    cmpChart('cmpVW', cmpChartConfig(cc, 'vw', ax, false));
+    cmpChart('cmpVk', cmpChartConfig(cc, 'vk', ax, false));
+    cmpChart('cmpDrift', cmpChartConfig(cc, 'drift', ax, false));
+  }
+
+  /** PNG data URL of one comparison chart, rendered off-screen for the report. */
+  function cmpChartImage(cc, kind, ax) {
+    if (typeof Chart === 'undefined') return null;
+    var c = document.createElement('canvas');
+    c.width = 760; c.height = 440;
+    c.style.width = '760px'; c.style.height = '440px';
+    // two charts per A4 row: larger type so labels stay readable once scaled down
+    var fs = Chart.defaults.font.size;
+    Chart.defaults.font.size = 19;
+    try {
+      var ch = new Chart(c, cmpChartConfig(cc, kind, ax, true));
+      var url = ch.toBase64Image('image/png', 1);
+      ch.destroy();
+      return url;
+    } finally {
+      Chart.defaults.font.size = fs;
+    }
   }
 
   function exportCmpCsv() {
@@ -1554,7 +1588,21 @@
       if (rw.group) { h += '<tr><th colspan="4">' + esc(rw.group) + '</th></tr>'; return; }
       h += '<tr><td>' + esc(rw.label) + (rw.unit ? ' (' + rw.unit + ')' : '') + '</td>' + rw.v.map(function (v) { return '<td class="n">' + esc(cmpCell(v, rw.d, rw.pct)) + '</td>'; }).join('') + '</tr>';
     });
-    return h + '</table>';
+    h += '</table>';
+    // charts: spectra and V/W, then storey shears and drift utilisation for X and Y (two per row)
+    var pairs = [[['spec', 'x'], ['vw', 'x']], [['vk', 'x'], ['vk', 'y']], [['drift', 'x'], ['drift', 'y']]];
+    var imgs = pairs.map(function (pr) {
+      return pr.map(function (k) { return cmpChartImage(cc, k[0], k[1]); });
+    });
+    if (imgs[0][0]) {
+      h += '<p class="art">Graphiques de la comparaison</p>';
+      imgs.forEach(function (pr) {
+        h += '<table class="cmp-imgs"><tr>' + pr.map(function (u) {
+          return '<td>' + (u ? '<img class="chart" src="' + u + '" alt="">' : '') + '</td>';
+        }).join('') + '</tr></table>';
+      });
+    }
+    return h;
   }
 
   // ------------------------------------------------------------------

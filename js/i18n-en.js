@@ -755,6 +755,7 @@
     "Effort tranchant d'étage V": "Storey shear V",
     "Utilisation de la limite inter-étages (%)": "Drift-limit utilisation (%)",
     "Paramètre": "Parameter",
+    "Graphiques de la comparaison": "Comparison charts",
     "Période retenue T": "Retained period T",
     "Localisation": "Location",
     "Site / sol": "Site / ground",

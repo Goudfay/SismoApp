@@ -63,7 +63,8 @@ méthode statique applicable, F<sub>t</sub>, part du dernier niveau, facteur et 
 utilisation inter-étages, θ max, joint, torsion accidentelle, ν et sa limite. Graphiques : spectres
 superposés, V/W, profils V<sub>k</sub>, utilisation inter-étages par niveau. Option « Aligner les données
 EC8 » : sol ← site (S1–S4 → A–D), classe ← groupe (1A–3 → IV–I), a<sub>gR</sub> ← A·g RPA 2024, C<sub>t</sub> et
-type de spectre. Export CSV et section facultative dans la note de calcul.
+type de spectre. Export CSV et section facultative dans la note de calcul (tableau et graphiques :
+spectres, V/W, V<sub>k</sub> et utilisation inter-étages en X et Y).
 
 ## Corrections par rapport à V2.0 (conformité RPA 99/2003)
 
