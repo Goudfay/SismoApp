@@ -1,0 +1,11 @@
+# Windows
+desktop.ini
+Thumbs.db
+
+# Source documents kept locally (not needed to run the app)
+RPA-2024.pdf
+RPA2024_Logiciel01_Spectre.xlsm
+
+# Tooling
+node_modules/
+*.log
