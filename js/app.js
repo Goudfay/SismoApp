@@ -1460,7 +1460,7 @@
       rw.v.forEach(function (v) {
         var cls = '';
         if (isNum(rw.check) && isNum(v)) cls = v <= rw.check ? 'ok' : 'bad';
-        h += '<td class="' + cls + '">' + cmpCell(v, rw.d, rw.pct) + '</td>';
+        h += '<td class="' + cls + '">' + esc(cmpCell(v, rw.d, rw.pct)) + '</td>';
       });
       [1, 2].forEach(function (i) {
         var b = rw.v[0], v = rw.v[i];
