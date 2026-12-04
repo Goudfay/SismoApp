@@ -90,6 +90,15 @@ Feuille *Notice* de V2.0 (sections étages) :
 Non repris : onglets expérimentaux Reports / e-mail / Load Data,
 vérification des linteaux/trumeaux (Art. 7.7.2), spectre vertical RPA 2024.
 
+## Exemple
+
+`examples/R5_Tipaza.json` : bâtiment R+5 en béton armé (portiques contreventés par voiles),
+wilaya de Tipaza — l'exemple de l'article SoftwareX. L'ouvrir avec **Ouvrir** : V = 3 593,06 kN
+(RPA 99/2003), 4 620,78 kN (RPA 2024), 5 109,52 kN (EC8) ; voir la page **Comparaison**.
+Données tirées d'une note de calcul de bureau d'études (anonymisée) ; poids des niveaux égaux (W/6)
+et critères de Q non observés (1, 5, 6) supposés pour retrouver Q = 1,20. `tests/example.test.js`
+vérifie ces valeurs.
+
 ## Structure
 
 ```
@@ -108,6 +117,7 @@ js/i18n.js, i18n-en.js  traduction FR → EN
 js/zoom.js            zoom / déplacement de la carte RPA 2024
 vendor/               Chart.js 4.4.1 (MIT)
 assets/               logo, cartes de zonage 2003 et 2024, figures de régularité
+examples/             projets d'exemple (.json, bouton « Ouvrir »)
 tests/                tests :  node --test tests/
 ```
 

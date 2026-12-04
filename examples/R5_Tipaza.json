@@ -1,0 +1,44 @@
+{
+  "app": "SismoApp",
+  "version": 3,
+  "savedAt": "2026-12-04T00:00:00.000Z",
+  "description": "Illustrative example of the SoftwareX paper: R+5 reinforced-concrete residential building (frames braced by shear walls), wilaya of Tipaza. Data taken from an unpublished design-office calculation note (anonymised). W = 25 090.23 kN is entered as WG (the note gives only G + 0.2Q). Q = 1.20 as in the note; the criteria left unobserved (1, 5, 6) are an assumption that reproduces that value. Storey weights are equal (W/6) because the note gives only the total; no storey displacements are given. Expected RPA 99/2003 result: V = 3593.06 kN in X and Y.",
+  "state": {
+    "code": "rpa2003",
+    "project": { "name": "R+5 residential building (anonymised)", "author": "SismoApp example", "place": "Tipaza" },
+    "raw": { "wilaya": "Tipaza", "commune": "", "commune24": "", "group": "2", "rCat": "4b", "rCat24": "4", "nWalls": null, "nCols": null, "betaIdx": 0, "WG": 25090.23, "WQ": 0 },
+    "ec8": {
+      "agR": 2.943, "importance": "II", "spType": 1, "ground": "C",
+      "material": "concrete", "ductility": "DCM", "system": "dualWall", "au": 1.2, "alpha0": null,
+      "regularPlan": true, "regularElev": true,
+      "psiCat": "A", "phi": 0.8, "ctX": 2, "ctY": 2,
+      "driftType": "ductile", "sameFloors": false
+    },
+    "q24": {
+      "obsX": { "plan": true, "elev": true, "niv": true, "trav": true, "red": true },
+      "obsY": { "plan": true, "elev": true, "niv": true, "trav": true, "red": true }
+    },
+    "q": {
+      "obsX": { "1": false, "2": true, "3": true, "4": true },
+      "obsY": { "1": false, "2": true, "3": true, "4": true },
+      "shared": { "5": false, "6": false }
+    },
+    "d": { "Lx": 29.69, "Ly": 12.11, "H": 18.9, "TanaX": null, "TanaY": null, "ctX": 3, "ctY": 3, "structure": "voile", "material": "ba", "fill": "dense", "site": "S3", "nLevels": 6 },
+    "v": { "Ex": 3525.56, "Ey": 3646.22 },
+    "nu": { "shape": "carre", "a": 40, "b": 40, "Dc": 40, "fc28": 25, "Nd": 940.66, "unit": "kN" },
+    "st": {
+      "rows": [
+        { "he": 3.15, "W": 4181.705, "dx": null, "dy": null, "vx": null, "vy": null },
+        { "he": 3.15, "W": 4181.705, "dx": null, "dy": null, "vx": null, "vy": null },
+        { "he": 3.15, "W": 4181.705, "dx": null, "dy": null, "vx": null, "vy": null },
+        { "he": 3.15, "W": 4181.705, "dx": null, "dy": null, "vx": null, "vy": null },
+        { "he": 3.15, "W": 4181.705, "dx": null, "dy": null, "vx": null, "vy": null },
+        { "he": 3.15, "W": 4181.705, "dx": null, "dy": null, "vx": null, "vy": null }
+      ],
+      "wSource": "raw", "vkSource": "static", "dir": "x", "driftType": "auto",
+      "tors": { "ethX": null, "ethY": null, "xX": null, "LeX": null, "xY": null, "LeY": null, "planar": true },
+      "j1x": null, "j1y": null, "j2x": null, "j2y": null
+    },
+    "ui": { "page": "home", "lang": "en", "cmpAlign": true, "cmpDir": "x", "projectDefaults": 1 }
+  }
+}
