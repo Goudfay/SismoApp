@@ -110,3 +110,7 @@ vendor/               Chart.js 4.4.1 (MIT)
 assets/               logo, cartes de zonage 2003 et 2024, figures de régularité
 tests/                tests :  node --test tests/
 ```
+
+## Licence
+
+MIT — voir [LICENSE](LICENSE). © 2026 Yahia Daani, Fayçal Goudjil. Chart.js (vendor/) : MIT.

@@ -2,9 +2,12 @@
 desktop.ini
 Thumbs.db
 
-# Source documents kept locally (not needed to run the app)
-RPA-2024.pdf
-RPA2024_Logiciel01_Spectre.xlsm
+# Source documents kept locally (not needed to run the app):
+# codes, third-party papers, calculation notes and paper drafts stay private
+*.pdf
+*.xlsm
+*.lnk
+Papers/
 
 # Tooling
 node_modules/
