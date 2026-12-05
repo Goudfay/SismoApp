@@ -39,6 +39,6 @@
       "tors": { "ethX": null, "ethY": null, "xX": null, "LeX": null, "xY": null, "LeY": null, "planar": true },
       "j1x": null, "j1y": null, "j2x": null, "j2y": null
     },
-    "ui": { "page": "home", "lang": "en", "cmpAlign": true, "cmpDir": "x", "projectDefaults": 1 }
+    "ui": { "page": "home", "cmpAlign": true, "cmpDir": "x", "projectDefaults": 1 }
   }
 }
