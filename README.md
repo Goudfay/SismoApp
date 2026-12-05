@@ -1,5 +1,7 @@
 # SismoApp V3 (web)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24859745.svg)](https://doi.org/10.5281/zenodo.24859745)
+
 Calcul sismique par méthode statique équivalente selon **RPA 99 / Version 2003**,
 **RPA 2024** (DTR B C 2-48) ou **Eurocode 8** (EN 1998-1, méthode des forces latérales) — version web de `SismoApp V2.0.xlsm` (Excel/VBA, DAANI Yahia,
 Master Structures 2023-2024, Université Larbi Tébessi — Tébessa).

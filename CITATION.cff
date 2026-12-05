@@ -5,6 +5,7 @@ type: software
 version: "3.0.0"
 license: MIT
 repository-code: "https://github.com/Goudfay/SismoApp"
+doi: "10.5281/zenodo.24859745"
 authors:
   - family-names: Daani
     given-names: Yahia
