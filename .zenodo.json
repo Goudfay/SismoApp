@@ -7,6 +7,9 @@
     { "name": "Daani, Yahia", "affiliation": "Université Larbi Tébessi – Tébessa, Department of Civil Engineering" },
     { "name": "Goudjil, Fayçal", "affiliation": "Université Larbi Tébessi – Tébessa, Department of Civil Engineering" }
   ],
+  "contributors": [
+    { "name": "Ali, Wided", "affiliation": "Université Larbi Tébessi – Tébessa, Department of Science and Technology", "type": "DataCurator" }
+  ],
   "keywords": ["seismic design", "equivalent static method", "RPA 2024", "RPA 99/2003", "Eurocode 8", "base shear", "web application"],
   "language": "eng"
 }
