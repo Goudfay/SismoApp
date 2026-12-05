@@ -66,6 +66,8 @@
   // Which state sections the Reset button restores, per page.
   var RESET_SCOPE = { home: ['project'], raw: ['raw', 'ec8'], q: ['q', 'q24'], d: ['d'], spec: ['nu'], st: ['st'] };
   var ST_COLS = ['he', 'W', 'dx', 'dy', 'vx', 'vy'];
+  // ui keys that an opened project file never overrides.
+  var VIEWER_UI = ['page', 'lang', 'navCollapsed', 'summaryHidden', 'collapsed'];
 
   var state = load();
   var lastResult = null;
@@ -1253,9 +1255,12 @@
         var data = JSON.parse(reader.result);
         var s = data && data.state ? data.state : data;
         if (!isObj(s) || !isObj(s.raw)) throw new Error('format');
-        var page = state.ui.page;
+        // Language and layout belong to the person reading, not to the project:
+        // keep the current ones (the file's ui.lang used to tick EN/FR without translating).
+        var keep = {};
+        VIEWER_UI.forEach(function (k) { keep[k] = state.ui[k]; });
         state = merge(DEFAULTS, s);
-        state.ui.page = page;
+        VIEWER_UI.forEach(function (k) { state.ui[k] = keep[k]; });
         populateCode(); syncInputs(); applyUi(); update();
         toast('Projet chargé : ' + file.name);
       } catch (e) {
