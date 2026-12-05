@@ -1,0 +1,12 @@
+{
+  "title": "SismoApp: browser-based equivalent static seismic analysis under RPA 99/2003, RPA 2024 and Eurocode 8",
+  "description": "SismoApp is a client-side web application that computes the equivalent static seismic action of a building under the Algerian codes RPA 99/2003 and RPA 2024 and under Eurocode 8 (recommended values), distributes it over the storeys, checks drifts, P-Delta effects, seismic joints and accidental torsion, and compares the three codes on the same project. It runs offline in any browser, in French or English, and prints a calculation note.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    { "name": "Daani, Yahia", "affiliation": "Université Larbi Tébessi – Tébessa, Department of Civil Engineering" },
+    { "name": "Goudjil, Fayçal", "affiliation": "Université Larbi Tébessi – Tébessa, Department of Civil Engineering" }
+  ],
+  "keywords": ["seismic design", "equivalent static method", "RPA 2024", "RPA 99/2003", "Eurocode 8", "base shear", "web application"],
+  "language": "eng"
+}

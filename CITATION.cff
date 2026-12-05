@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use SismoApp, please cite it as below."
+title: "SismoApp: browser-based equivalent static seismic analysis under RPA 99/2003, RPA 2024 and Eurocode 8"
+type: software
+version: "3.0.0"
+license: MIT
+repository-code: "https://github.com/Goudfay/SismoApp"
+authors:
+  - family-names: Daani
+    given-names: Yahia
+    affiliation: "Université Larbi Tébessi – Tébessa"
+  - family-names: Goudjil
+    given-names: Fayçal
+    affiliation: "Université Larbi Tébessi – Tébessa"
+keywords:
+  - seismic design
+  - equivalent static method
+  - RPA 2024
+  - Eurocode 8
