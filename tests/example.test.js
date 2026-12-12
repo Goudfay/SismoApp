@@ -2,10 +2,10 @@
 // the base shears printed in the paper must stay what the engines compute.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const RPA = require('../js/rpa.js');
-const R24 = require('../js/rpa2024.js');
-const EC8 = require('../js/ec8.js');
-const ST = require('../js/storeys.js');
+const RPA = require('../src/js/rpa.js');
+const R24 = require('../src/js/rpa2024.js');
+const EC8 = require('../src/js/ec8.js');
+const ST = require('../src/js/storeys.js');
 const s = require('../examples/R5_Tipaza.json').state;
 
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `expected ${b}, got ${a}`);

@@ -1,10 +1,10 @@
 // Run with:  node --test tests/
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const ST = require('../js/storeys.js');
-const RPA = require('../js/rpa.js');
-const R24 = require('../js/rpa2024.js');
-const EC8 = require('../js/ec8.js');
+const ST = require('../src/js/storeys.js');
+const RPA = require('../src/js/rpa.js');
+const R24 = require('../src/js/rpa2024.js');
+const EC8 = require('../src/js/ec8.js');
 
 const near = (a, b, tol = 1e-6) =>
   assert.ok(Math.abs(a - b) <= tol, `expected ${b}, got ${a}`);

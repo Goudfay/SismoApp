@@ -2,13 +2,110 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24859745.svg)](https://doi.org/10.5281/zenodo.24859745)
 
+*English below · [version française plus bas](#version-française)*
+
+## Purpose
+
+SismoApp computes the **equivalent static seismic action** of a building under the Algerian codes
+**RPA 99 / Version 2003** and **RPA 2024** (DTR B C 2-48) and under **Eurocode 8** (EN 1998-1,
+lateral force method, recommended values). It distributes the base shear over the storeys, checks
+inter-storey drifts, P-Δ effects, seismic joints and accidental torsion, and **compares the three codes
+on the same project**. It is the web version of `SismoApp V2.0.xlsm` (Excel/VBA, Yahia Daani, Master
+Structures 2023–2024, Université Larbi Tébessi – Tébessa), rewritten with thirteen corrections and
+covered by automated tests.
+
+Intended users: structural engineers, design offices, control bodies, teachers and civil-engineering
+students. Results must be checked by a qualified engineer.
+
+## Installation
+
+None. Download or clone the repository (or the
+[latest release](https://github.com/Goudfay/SismoApp/releases)) and open **`src/index.html`** in a
+current browser (Chrome, Edge, Firefox). No server, no build step, no internet connection needed.
+
+Only to run the tests: [Node.js](https://nodejs.org) 18 or later.
+
+## Use
+
+1. Choose the code at the top right (**RPA 99/2003**, **RPA 2024** or **EC8**) and the language (**FR / EN**).
+2. Work through the screens on the left, in the order of a calculation note:
+   **R-A-W** (zone from wilaya and commune, behaviour factor, seismic weight) → **Quality factor** and
+   regularity → **Period & D** → **Spectrum & ν** → **Storeys** (heights, weights and elastic
+   displacements per level; a block can be pasted from Excel or ETABS) → summary of the base shear and
+   of the check V<sub>t</sub> ≥ 0.8 V.
+3. **Comparison** computes the same project under the three codes, with ratios to RPA 99/2003, charts and CSV export.
+4. **Print the report** produces the calculation note (save it as PDF from the print dialog).
+5. Inputs are kept in the browser automatically; **Save / Open** writes and reads a project `.json` file.
+
+**Worked example:** open `examples/R5_Tipaza.json` with **Open** — a six-level reinforced-concrete
+building in the wilaya of Tipaza (data from an anonymised design-office calculation note). Expected base
+shear: 3 593.06 kN (RPA 99/2003), 4 620.78 kN (RPA 2024), 5 109.52 kN (EC8). Storey weights are taken
+equal (W/6) and the unobserved quality criteria (1, 5, 6) are assumed so as to reproduce Q = 1.20.
+
+## Repository layout
+
+```
+src/                    the application
+  index.html            interface (open this file)
+  css/styles.css        styles + print layout
+  js/data.js, rpa.js    RPA 99/2003: data tables and calculation engine
+  js/data-2024.js, rpa2024.js   RPA 2024: zoning by commune (Annex A), tables, engine
+  js/data-ec8.js, ec8.js        Eurocode 8 (recommended values): tables, engine
+  js/storeys.js         code-agnostic storey module: distribution, drifts, P-Δ, joint, torsion
+  js/app.js             state, inputs, rendering, charts, three-code comparison, CSV
+  js/report.js          printable calculation notes
+  js/i18n.js, i18n-en.js        French / English interface
+  js/zoom.js            zoom / pan of the RPA 2024 zoning map
+  assets/               logo, zoning maps, regularity figures
+  vendor/               Chart.js 4.4.1 (MIT)
+examples/R5_Tipaza.json worked example of the SoftwareX article
+tests/                  44 automated tests of the engines
+LICENSE.txt             MIT licence
+CITATION.cff, .zenodo.json      citation metadata
+```
+
+The calculation engines (`rpa.js`, `rpa2024.js`, `ec8.js`, `storeys.js`) are pure functions without
+access to the page; the same files run in the browser and under Node.js.
+
+## Tests
+
+```
+node --test tests/
+```
+
+44 tests: zoning of the 58 wilayas, code tables, spectrum branches and lower bounds, period rules,
+behaviour factors, storey distribution, P-Δ, joints, torsion, drift utilisation, and the base shears of
+the worked example.
+
+## Scope and limitations
+
+Equivalent static method only, plus checks on modal results entered by the user. Not implemented:
+modal response spectrum analysis, coupling-beam / pier checks (RPA 99/2003 Art. 7.7.2), the RPA 2024
+vertical spectrum, large lightly reinforced walls and composite structures (EC8). Eurocode 8 uses the
+recommended values (no Algerian National Annex).
+
+## How to cite
+
+Daani, Y., Goudjil, F. *SismoApp: browser-based equivalent static seismic analysis under RPA 99/2003,
+RPA 2024 and Eurocode 8*. Zenodo. https://doi.org/10.5281/zenodo.24859745 (all versions).
+
+## Licence
+
+MIT — see [LICENSE.txt](LICENSE.txt). © 2026 Yahia Daani, Fayçal Goudjil. Chart.js (`src/vendor/`): MIT.
+
+Contact: f.goudjil@univ-tebessa.dz
+
+---
+
+## Version française
+
 Calcul sismique par méthode statique équivalente selon **RPA 99 / Version 2003**,
 **RPA 2024** (DTR B C 2-48) ou **Eurocode 8** (EN 1998-1, méthode des forces latérales) — version web de `SismoApp V2.0.xlsm` (Excel/VBA, DAANI Yahia,
 Master Structures 2023-2024, Université Larbi Tébessi — Tébessa).
 
 ## Lancer
 
-Double-cliquer sur `index.html` (Chrome, Edge ou Firefox). Aucun serveur, aucune
+Double-cliquer sur `src/index.html` (Chrome, Edge ou Firefox). Aucun serveur, aucune
 installation, fonctionne hors ligne. Les saisies sont gardées automatiquement
 dans le navigateur ; **Enregistrer / Ouvrir** sauvegarde un projet en `.json`.
 Le code de calcul se choisit en haut à droite : **RPA 99/2003**, **RPA 2024** ou **EC8**.
@@ -55,7 +152,7 @@ Période & D). Résultats : M<sub>i</sub> = e·F<sub>i</sub> par niveau, M<sub>t
 le facteur δ = 1 + 0,6·x/L<sub>e</sub> (1,2 avec deux modèles plans) d'un élément à la distance x.
 
 **Langue FR / EN** : sélecteur à gauche de « CHOISIR LE CODE ». Toute l'interface, les messages, les
-graphiques et la note de calcul passent en anglais (dictionnaire `js/i18n-en.js`, moteur `js/i18n.js`) ;
+graphiques et la note de calcul passent en anglais (dictionnaire `src/js/i18n-en.js`, moteur `src/js/i18n.js`) ;
 les nombres suivent la langue (0,30 / 0.30). Les données saisies (nom du projet, lieu) ne sont pas traduites.
 
 **Comparaison des codes** (menu « Comparaison ») : le même projet calculé selon RPA 99/2003, RPA 2024 et
@@ -104,25 +201,25 @@ vérifie ces valeurs.
 ## Structure
 
 ```
-index.html            interface (blocs .c03 / .c24 selon le code)
-css/styles.css        styles (palette de V2.0) + impression
-js/data.js            RPA 99/2003 : zones, A, R, β, Pq, ξ, CT, sites
-js/rpa.js             moteur RPA 99/2003
-js/data-2024.js       RPA 2024 : zonage Annexe A (58 wilayas, 488 communes), A, I, S/T1/T2/T3, R, QF, CT, limites
-js/rpa2024.js         moteur RPA 2024
-js/data-ec8.js        EC8 : γI, sols A–E (types 1/2), q0/αu·α1/kw, Ct, ψ2/φ, limites
-js/ec8.js             moteur EC8 (forces latérales)
-js/storeys.js         étages (commun) : distribution, déplacements, P-Δ, Rayleigh
-js/app.js             état, liaison des champs, rendu, graphiques, export
-js/report.js          notes de calcul (2003, 2024, EC8)
-js/i18n.js, i18n-en.js  traduction FR → EN
-js/zoom.js            zoom / déplacement de la carte RPA 2024
-vendor/               Chart.js 4.4.1 (MIT)
-assets/               logo, cartes de zonage 2003 et 2024, figures de régularité
-examples/             projets d'exemple (.json, bouton « Ouvrir »)
-tests/                tests :  node --test tests/
+src/index.html          interface (blocs .c03 / .c24 selon le code)
+src/css/styles.css      styles (palette de V2.0) + impression
+src/js/data.js          RPA 99/2003 : zones, A, R, β, Pq, ξ, CT, sites
+src/js/rpa.js           moteur RPA 99/2003
+src/js/data-2024.js     RPA 2024 : zonage Annexe A (58 wilayas, communes), A, I, S/T1/T2/T3, R, QF, CT, limites
+src/js/rpa2024.js       moteur RPA 2024
+src/js/data-ec8.js      EC8 : γI, sols A–E (types 1/2), q0/αu·α1/kw, Ct, ψ2/φ, limites
+src/js/ec8.js           moteur EC8 (forces latérales)
+src/js/storeys.js       étages (commun) : distribution, déplacements, P-Δ, Rayleigh
+src/js/app.js           état, liaison des champs, rendu, graphiques, export
+src/js/report.js        notes de calcul (2003, 2024, EC8)
+src/js/i18n.js, i18n-en.js  traduction FR → EN
+src/js/zoom.js          zoom / déplacement de la carte RPA 2024
+src/vendor/             Chart.js 4.4.1 (MIT)
+src/assets/             logo, cartes de zonage 2003 et 2024, figures de régularité
+examples/               projets d'exemple (.json, bouton « Ouvrir »)
+tests/                  tests :  node --test tests/
 ```
 
 ## Licence
 
-MIT — voir [LICENSE](LICENSE). © 2026 Yahia Daani, Fayçal Goudjil. Chart.js (vendor/) : MIT.
+MIT — voir [LICENSE.txt](LICENSE.txt). © 2026 Yahia Daani, Fayçal Goudjil. Chart.js (src/vendor/) : MIT.

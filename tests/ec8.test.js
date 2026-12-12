@@ -1,8 +1,8 @@
 // Run with:  node --test tests/
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const EC8 = require('../js/ec8.js');
-const ST = require('../js/storeys.js');
+const EC8 = require('../src/js/ec8.js');
+const ST = require('../src/js/storeys.js');
 
 const near = (a, b, tol = 1e-3) =>
   assert.ok(Math.abs(a - b) <= tol, `expected ${b}, got ${a}`);

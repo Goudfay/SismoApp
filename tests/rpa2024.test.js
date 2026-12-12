@@ -1,9 +1,9 @@
 // Run with:  node --test tests/
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const R24 = require('../js/rpa2024.js');
-const D24 = require('../js/data-2024.js');
-const D03 = require('../js/data.js');
+const R24 = require('../src/js/rpa2024.js');
+const D24 = require('../src/js/data-2024.js');
+const D03 = require('../src/js/data.js');
 
 const near = (a, b, tol = 1e-3) =>
   assert.ok(Math.abs(a - b) <= tol, `expected ${b}, got ${a}`);
